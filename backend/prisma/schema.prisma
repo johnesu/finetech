@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum KycLevel {
+  NONE
+  BASIC
+  VERIFIED
+  ADVANCED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  PAYMENT
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum CardType {
+  VIRTUAL
+  PHYSICAL
+}
+
+enum CardBrand {
+  VISA
+  MASTERCARD
+}
+
+enum CardStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+  EXPIRED
+}
+
+enum KycDocumentType {
+  ID_CARD
+  PASSPORT
+  DRIVERS_LICENSE
+  PROOF_OF_ADDRESS
+}
+
+enum KycDocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum FraudSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum FraudStatus {
+  PENDING
+  INVESTIGATING
+  RESOLVED
+}
+
+enum FeeType {
+  PERCENTAGE
+  FIXED
+}
+
+model User {
+  id                String    @id @default(uuid()) @map("id")
+  email             String    @unique @map("email")
+  phone             String?   @map("phone")
+  passwordHash      String    @map("password_hash")
+  firstName         String    @map("first_name")
+  lastName          String    @map("last_name")
+  dateOfBirth       DateTime? @map("date_of_birth")
+  status            UserStatus @default(PENDING) @map("status")
+  isVerified        Boolean   @default(false) @map("is_verified")
+  kycLevel          KycLevel  @default(NONE) @map("kyc_level")
+  deviceFingerprint String?   @map("device_fingerprint")
+  lastLogin         DateTime? @map("last_login")
+  twoFactorEnabled  Boolean   @default(false) @map("two_factor_enabled")
+  twoFactorSecret   String?   @map("two_factor_secret")
+  refreshToken      String?   @map("refresh_token")
+  deletedAt         DateTime? @map("deleted_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  wallets       Wallet[]
+  transactions  Transaction[]  @relation("UserTransactions")
+  sentTxns      Transaction[]  @relation("SenderTransactions")
+  receivedTxns  Transaction[]  @relation("ReceiverTransactions")
+  cards         Card[]
+  beneficiaries Beneficiary[]
+  kycDocuments  KycDocument[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  sessions      Session[]
+  fraudFlags    FraudFlag[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id             String   @id @default(uuid()) @map("id")
+  userId         String   @map("user_id")
+  balance        Decimal  @default(0) @map("balance")
+  currency       String   @default("NGN") @map("currency")
+  ledgerBalance  Decimal  @default(0) @map("ledger_balance")
+  accountNumber  String?  @unique @map("account_number")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  cards        Card[]
+
+  @@index([userId])
+  @@index([accountNumber])
+  @@map("wallets")
+}
+
+model Transaction {
+  id             String            @id @default(uuid()) @map("id")
+  reference      String            @unique @map("reference")
+  userId         String            @map("user_id")
+  walletId       String            @map("wallet_id")
+  type           TransactionType   @map("type")
+  status         TransactionStatus @default(PENDING) @map("status")
+  amount         Decimal           @map("amount")
+  fee            Decimal           @default(0) @map("fee")
+  netAmount      Decimal           @map("net_amount")
+  currency       String            @default("NGN") @map("currency")
+  description    String?           @map("description")
+  senderId       String?           @map("sender_id")
+  receiverId     String?           @map("receiver_id")
+  paymentMethod  String?           @map("payment_method")
+  metadata       Json?             @map("metadata")
+  reversalReason String?           @map("reversal_reason")
+  failedReason   String?           @map("failed_reason")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  user       User       @relation("UserTransactions", fields: [userId], references: [id], onDelete: Cascade)
+  wallet     Wallet     @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  sender     User?      @relation("SenderTransactions", fields: [senderId], references: [id])
+  receiver   User?      @relation("ReceiverTransactions", fields: [receiverId], references: [id])
+  fraudFlags FraudFlag[]
+
+  @@index([userId])
+  @@index([walletId])
+  @@index([reference])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+model Card {
+  id              String     @id @default(uuid()) @map("id")
+  userId          String     @map("user_id")
+  walletId        String     @map("wallet_id")
+  cardNumber      String     @unique @map("card_number")
+  cardholderName  String     @map("cardholder_name")
+  expiryMonth     Int        @map("expiry_month")
+  expiryYear      Int        @map("expiry_year")
+  cvv             String     @map("cvv")
+  cardType        CardType   @map("card_type")
+  brand           CardBrand  @map("brand")
+  status          CardStatus @default(ACTIVE) @map("status")
+  spendingLimit   Decimal?   @map("spending_limit")
+  isInternational Boolean    @default(false) @map("is_international")
+  isOnline        Boolean    @default(true) @map("is_online")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([walletId])
+  @@index([status])
+  @@map("cards")
+}
+
+model Beneficiary {
+  id            String   @id @default(uuid()) @map("id")
+  userId        String   @map("user_id")
+  name          String   @map("name")
+  accountNumber String   @map("account_number")
+  bankCode      String   @map("bank_code")
+  bankName      String   @map("bank_name")
+  email         String?  @map("email")
+  phone         String?  @map("phone")
+  isFavorite    Boolean  @default(false) @map("is_favorite")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([accountNumber])
+  @@map("beneficiaries")
+}
+
+model KycDocument {
+  id             String            @id @default(uuid()) @map("id")
+  userId         String            @map("user_id")
+  type           KycDocumentType   @map("type")
+  status         KycDocumentStatus @default(PENDING) @map("status")
+  documentUrl    String            @map("document_url")
+  rejectionReason String?          @map("rejection_reason")
+  verifiedBy     String?           @map("verified_by")
+  verifiedAt     DateTime?         @map("verified_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("kyc_documents")
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @map("id")
+  userId    String   @map("user_id")
+  type      String   @map("type")
+  title     String   @map("title")
+  message   String   @map("message")
+  data      Json?    @map("data")
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @map("id")
+  userId    String?  @map("user_id")
+  adminId   String?  @map("admin_id")
+  action    String   @map("action")
+  entity    String   @map("entity")
+  entityId  String?  @map("entity_id")
+  metadata  Json?    @map("metadata")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  timestamp DateTime @default(now()) @map("timestamp")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([entity])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
+
+model AdminRole {
+  id          String   @id @default(uuid()) @map("id")
+  name        String   @unique @map("name")
+  description String?  @map("description")
+  permissions Json?    @map("permissions")
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  adminUsers AdminUser[]
+
+  @@map("admin_roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @map("id")
+  name        String   @unique @map("name")
+  resource    String   @map("resource")
+  action      String   @map("action")
+  description String?  @map("description")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("permissions")
+}
+
+model AdminUser {
+  id               String   @id @default(uuid()) @map("id")
+  email            String   @unique @map("email")
+  passwordHash     String   @map("password_hash")
+  firstName        String   @map("first_name")
+  lastName         String   @map("last_name")
+  roleId           String   @map("role_id")
+  isActive         Boolean  @default(true) @map("is_active")
+  twoFactorEnabled Boolean  @default(false) @map("two_factor_enabled")
+  lastLogin        DateTime? @map("last_login")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  role AdminRole @relation(fields: [roleId], references: [id])
+
+  @@index([roleId])
+  @@map("admin_users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @map("id")
+  userId    String   @map("user_id")
+  token     String   @unique @map("token")
+  deviceInfo String? @map("device_info")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  isActive  Boolean  @default(true) @map("is_active")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([isActive])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model FraudFlag {
+  id            String        @id @default(uuid()) @map("id")
+  transactionId String        @map("transaction_id")
+  userId        String        @map("user_id")
+  rule          String        @map("rule")
+  severity      FraudSeverity @default(MEDIUM) @map("severity")
+  status        FraudStatus   @default(PENDING) @map("status")
+  metadata      Json?         @map("metadata")
+  resolvedBy    String?       @map("resolved_by")
+  resolvedAt    DateTime?     @map("resolved_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([userId])
+  @@index([status])
+  @@index([severity])
+  @@map("fraud_flags")
+}
+
+model Rate {
+  id          String   @id @default(uuid()) @map("id")
+  fromCurrency String  @map("from_currency")
+  toCurrency   String  @map("to_currency")
+  rate        Decimal  @map("rate")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([fromCurrency, toCurrency])
+  @@map("rates")
+}
+
+model FeeConfig {
+  id        String   @id @default(uuid()) @map("id")
+  name      String   @map("name")
+  type      FeeType  @map("type")
+  value     Decimal  @map("value")
+  minFee    Decimal? @map("min_fee")
+  maxFee    Decimal? @map("max_fee")
+  currency  String   @default("NGN") @map("currency")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("fee_configs")
+}

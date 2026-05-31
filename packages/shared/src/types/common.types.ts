@@ -1,0 +1,180 @@
+export enum UserStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  BLOCKED = 'BLOCKED',
+  PENDING_VERIFICATION = 'PENDING_VERIFICATION',
+}
+
+export enum TransactionStatus {
+  PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+  REFUNDED = 'REFUNDED',
+  DECLINED = 'DECLINED',
+  REVERSED = 'REVERSED',
+}
+
+export enum TransactionType {
+  DEPOSIT = 'DEPOSIT',
+  WITHDRAWAL = 'WITHDRAWAL',
+  TRANSFER = 'TRANSFER',
+  PAYMENT = 'PAYMENT',
+  REFUND = 'REFUND',
+  FEE = 'FEE',
+  INTEREST = 'INTEREST',
+  EXCHANGE = 'EXCHANGE',
+}
+
+export enum CardStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  BLOCKED = 'BLOCKED',
+  LOST = 'LOST',
+  STOLEN = 'STOLEN',
+  EXPIRED = 'EXPIRED',
+  PENDING_ACTIVATION = 'PENDING_ACTIVATION',
+}
+
+export enum CardType {
+  VIRTUAL = 'VIRTUAL',
+  PHYSICAL = 'PHYSICAL',
+}
+
+export enum CardScheme {
+  VISA = 'VISA',
+  MASTERCARD = 'MASTERCARD',
+  AMEX = 'AMEX',
+  VERVE = 'VERVE',
+}
+
+export enum KycStatus {
+  NOT_STARTED = 'NOT_STARTED',
+  PENDING = 'PENDING',
+  IN_REVIEW = 'IN_REVIEW',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  EXPIRED = 'EXPIRED',
+}
+
+export enum KycLevel {
+  LEVEL_1 = 'LEVEL_1',
+  LEVEL_2 = 'LEVEL_2',
+  LEVEL_3 = 'LEVEL_3',
+}
+
+export enum WalletStatus {
+  ACTIVE = 'ACTIVE',
+  FROZEN = 'FROZEN',
+  CLOSED = 'CLOSED',
+  PENDING = 'PENDING',
+}
+
+export enum WalletType {
+  MAIN = 'MAIN',
+  SAVINGS = 'SAVINGS',
+  INVESTMENT = 'INVESTMENT',
+  ESCROW = 'ESCROW',
+  FEES = 'FEES',
+}
+
+export enum Currency {
+  USD = 'USD',
+  EUR = 'EUR',
+  GBP = 'GBP',
+  NGN = 'NGN',
+  KES = 'KES',
+  ZAR = 'ZAR',
+  GHS = 'GHS',
+  XOF = 'XOF',
+}
+
+export enum AuthProvider {
+  EMAIL = 'EMAIL',
+  GOOGLE = 'GOOGLE',
+  APPLE = 'APPLE',
+}
+
+export enum AdminRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ADMIN = 'ADMIN',
+  MODERATOR = 'MODERATOR',
+  SUPPORT = 'SUPPORT',
+  ANALYST = 'ANALYST',
+}
+
+export enum Permission {
+  USER_CREATE = 'USER_CREATE',
+  USER_READ = 'USER_READ',
+  USER_UPDATE = 'USER_UPDATE',
+  USER_DELETE = 'USER_DELETE',
+  USER_SUSPEND = 'USER_SUSPEND',
+  TRANSACTION_READ = 'TRANSACTION_READ',
+  TRANSACTION_APPROVE = 'TRANSACTION_APPROVE',
+  TRANSACTION_REVERSE = 'TRANSACTION_REVERSE',
+  TRANSACTION_EXPORT = 'TRANSACTION_EXPORT',
+  WALLET_READ = 'WALLET_READ',
+  WALLET_FREEZE = 'WALLET_FREEZE',
+  WALLET_ADJUST = 'WALLET_ADJUST',
+  CARD_CREATE = 'CARD_CREATE',
+  CARD_READ = 'CARD_READ',
+  CARD_UPDATE = 'CARD_UPDATE',
+  CARD_BLOCK = 'CARD_BLOCK',
+  KYC_READ = 'KYC_READ',
+  KYC_APPROVE = 'KYC_APPROVE',
+  KYC_REJECT = 'KYC_REJECT',
+  ADMIN_MANAGE = 'ADMIN_MANAGE',
+  ROLE_MANAGE = 'ROLE_MANAGE',
+  AUDIT_READ = 'AUDIT_READ',
+  REPORT_READ = 'REPORT_READ',
+  SETTINGS_MANAGE = 'SETTINGS_MANAGE',
+}
+
+export enum NotificationType {
+  EMAIL = 'EMAIL',
+  SMS = 'SMS',
+  PUSH = 'PUSH',
+  IN_APP = 'IN_APP',
+}
+
+export enum NotificationChannel {
+  TRANSACTION = 'TRANSACTION',
+  SECURITY = 'SECURITY',
+  PROMOTION = 'PROMOTION',
+  KYC = 'KYC',
+  SYSTEM = 'SYSTEM',
+}
+
+export enum AuditAction {
+  CREATE = 'CREATE',
+  UPDATE = 'UPDATE',
+  DELETE = 'DELETE',
+  LOGIN = 'LOGIN',
+  LOGOUT = 'LOGOUT',
+  SUSPEND = 'SUSPEND',
+  APPROVE = 'APPROVE',
+  REJECT = 'REJECT',
+  BLOCK = 'BLOCK',
+  UNBLOCK = 'UNBLOCK',
+  EXPORT = 'EXPORT',
+}
+
+export enum FeeType {
+  FIXED = 'FIXED',
+  PERCENTAGE = 'PERCENTAGE',
+  TIERED = 'TIERED',
+}
+
+export enum RiskLevel {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  CRITICAL = 'CRITICAL',
+}
+
+export enum SortOrder {
+  ASC = 'asc',
+  DESC = 'desc',
+}

@@ -1,0 +1,9 @@
+{
+  "name": "FinPay - Mobile Banking",
+  "short_name": "FinPay",
+  "description": "Your trusted financial companion",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb"
+}
